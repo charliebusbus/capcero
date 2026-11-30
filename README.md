@@ -1,6 +1,6 @@
-# Sistema de vídeos con IA
+# CapCero
 
-Un sistema para hacer **vídeos cortos verticales** (TikTok, Reels, Shorts) con inteligencia artificial,
+**Cero euros y cero edición.** Un sistema para hacer **vídeos cortos verticales** (TikTok, Reels, Shorts) con inteligencia artificial,
 en tu ordenador, sobre tu tema y con tu estilo. **No hace falta saber programar:** se lo das a tu
 asistente de IA, él lo instala y lo adapta a ti, y tú solo contestas sus preguntas.
 
@@ -52,4 +52,7 @@ Windows 11 con Claude Code (30-11-2026): clonar el repositorio, instalarlo, el v
 
 El motor de vídeo es [explainroo](https://github.com/vincentsch/explainroo) (licencia MIT), con algunos
 cambios propios (`motor/CAMBIOS-SOBRE-EXPLAINROO.diff`). Los efectos de sonido son de Kenney.nl (CC0,
-dominio público). Detalle en `LICENCIAS.md`.
+dominio público). Detalle en `LICENCIAS.md`. Puedes usarlo gratis para tus vídeos, también si ganas
+dinero con ellos; lo que no se puede es venderlo como producto tuyo.
+
+CapCero no tiene nada que ver con CapCut ni con su empresa: el nombre es un guiño.
