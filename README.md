@@ -1,5 +1,7 @@
 # CapCero
 
+![CapCero: cero euros y cero edición](.github/capcero.png)
+
 **Cero euros y cero edición.** Un sistema para hacer **vídeos cortos verticales** (TikTok, Reels, Shorts) con inteligencia artificial,
 en tu ordenador, sobre tu tema y con tu estilo. **No hace falta saber programar:** se lo das a tu
 asistente de IA, él lo instala y lo adapta a ti, y tú solo contestas sus preguntas.
