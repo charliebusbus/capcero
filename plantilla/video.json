@@ -1,0 +1,23 @@
+{
+  "title": "Prueba del sistema",
+  "theme": "../../plantilla/marca-ejemplo.json",
+  "size": "reels",
+  "fps": 60,
+  "language": "es",
+  "voice": "em_alex",
+  "pace": 1.12,
+  "lead": 0.05,
+  "hold": 0.05,
+  "end": 0.6,
+  "music": false,
+  "sfx": "minimal",
+  "captions": true,
+  "watermark": false,
+  "transition": "cut",
+  "_subtitulos": {
+    "estilo": "arriba",
+    "claves": ["nadie", "inteligencia", "IA", "guion", "voz", "revisa", "tema"]
+  },
+  "_sonido": { "transiciones": false },
+  "_render": { "muestras": 12 }
+}

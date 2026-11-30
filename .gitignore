@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+build/
+out/
+videos/*
+!videos/LEEME.md
+mi-marca/*
+!mi-marca/LEEME.md
+!mi-marca/referencias/
+mi-marca/referencias/*
+!mi-marca/referencias/LEEME.md
+.DS_Store
+herramientas/bin/

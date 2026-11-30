@@ -1,0 +1,4 @@
+Efectos de sonido de Kenney (www.kenney.nl), con licencia Creative Commons Zero (CC0 1.0):
+dominio público. Se pueden usar en vídeos personales y comerciales sin pedir permiso ni citar.
+Paquetes: Interface Sounds, Impact Sounds, Digital Audio, Casino Audio y Sci-fi Sounds.
+Aquí van recortados, igualados de volumen y pasados a mp3. El origen de cada uno está en biblioteca.json.

@@ -1,0 +1,74 @@
+{
+ "acierto": {
+  "uso": "algo está bien (lo verde)",
+  "origen": "interface-sounds/confirmation_001.ogg"
+ },
+ "alarma": {
+  "uso": "algo pasa a rojo (más llamativo que error)",
+  "origen": "digital-audio/lowThreeTone.ogg"
+ },
+ "barrido": {
+  "uso": "la cámara pasa rápido de un plano a otro",
+  "origen": "interface-sounds/maximize_001.ogg"
+ },
+ "barrido-largo": {
+  "uso": "zambullida o viaje largo de cámara",
+  "origen": "sci-fi-sounds/forceField_000.ogg"
+ },
+ "clic": {
+  "uso": "pulsar un botón o un ratón",
+  "origen": "interface-sounds/click_002.ogg"
+ },
+ "cristal": {
+  "uso": "golpe de cristal",
+  "origen": "impact-sounds/impactGlass_medium_000.ogg"
+ },
+ "enviar": {
+  "uso": "se envía algo (tono que sube)",
+  "origen": "digital-audio/highUp.ogg"
+ },
+ "error": {
+  "uso": "algo está mal (lo rojo)",
+  "origen": "interface-sounds/error_006.ogg"
+ },
+ "golpe-grave": {
+  "uso": "corte entre planos, algo cae con peso",
+  "origen": "impact-sounds/impactSoft_heavy_000.ogg"
+ },
+ "monedas": {
+  "uso": "dinero, fichas o monedas que se apilan",
+  "origen": "casino-audio/chips-stack-3.ogg"
+ },
+ "notificacion": {
+  "uso": "llega un aviso",
+  "origen": "interface-sounds/bong_001.ogg"
+ },
+ "papel": {
+  "uso": "pasar una hoja, un papel, un ticket",
+  "origen": "casino-audio/card-slide-1.ogg"
+ },
+ "pasos": {
+  "uso": "alguien camina",
+  "origen": "impact-sounds/footstep_concrete_000.ogg + impact-sounds/footstep_concrete_001.ogg + impact-sounds/footstep_concrete_002.ogg + impact-sounds/footstep_concrete_003.ogg"
+ },
+ "pitido-marcador": {
+  "uso": "aparece un marcador, una etiqueta o una cifra (siempre el mismo)",
+  "origen": "interface-sounds/select_002.ogg"
+ },
+ "pop": {
+  "uso": "aparece un objeto pequeño",
+  "origen": "interface-sounds/pluck_001.ogg"
+ },
+ "puerta": {
+  "uso": "puerta que se abre (de nave, suena futurista)",
+  "origen": "sci-fi-sounds/doorOpen_000.ogg"
+ },
+ "subida": {
+  "uso": "tensión justo antes del giro",
+  "origen": "digital-audio/phaserUp3.ogg"
+ },
+ "tecleo": {
+  "uso": "alguien escribe en un teclado",
+  "origen": "interface-sounds/tick_001.ogg + interface-sounds/click_001.ogg + interface-sounds/tick_002.ogg + interface-sounds/click_003.ogg + interface-sounds/tick_004.ogg + interface-sounds/click_004.ogg + interface-sounds/tick_001.ogg + interface-sounds/click_005.ogg"
+ }
+}

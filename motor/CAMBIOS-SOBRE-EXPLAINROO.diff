@@ -1,0 +1,353 @@
+diff --git a/engine/audio/soundtrack.js b/engine/audio/soundtrack.js
+index c90ee43..4995606 100644
+--- a/engine/audio/soundtrack.js
++++ b/engine/audio/soundtrack.js
+@@ -129,6 +129,7 @@ export async function renderSoundtrack(opts = {}) {
+     clips = [],
+     music = null,
+     sfx = [],
++    sonidos = [],
+     scenes = [],
+     sfxVolume = 1,
+   } = opts;
+@@ -177,6 +178,24 @@ export async function renderSoundtrack(opts = {}) {
+     if (end > Math.max(0, start)) clipSpans.push({ start: Math.max(0, clip.start), end: end / sr });
+   }
+ 
++  // cambio del sistema: efectos desde archivo (s.sonido), con volumen y pan de potencia constante (pan 0 = igual
++  // que la voz en los dos canales). Con `dur` se cortan con un fundido de 10 ms para no chasquear.
++  for (const s of sonidos) {
++    const data = await loadVoice(s, sr, cache);
++    const gain = s.gain == null ? 1 : Number(s.gain);
++    const pan = Math.max(-1, Math.min(1, Number(s.pan) || 0));
++    const gl = Math.cos(((pan + 1) * Math.PI) / 4) * Math.SQRT2 * gain;
++    const gr = Math.sin(((pan + 1) * Math.PI) / 4) * Math.SQRT2 * gain;
++    const at = Math.round((Number(s.start) || 0) * sr);
++    const n = s.dur ? Math.min(data.length, Math.round(Number(s.dur) * sr)) : data.length;
++    const fade = Math.max(1, Math.min(Math.round(0.01 * sr), n));
++    for (let i = Math.max(0, -at); i < n && at + i < length; i++) {
++      const env = s.dur && i > n - fade ? (n - i) / fade : 1;
++      L[at + i] += data[i] * gl * env;
++      R[at + i] += data[i] * gr * env;
++    }
++  }
++
+   // music: glue compressor, level with fades, ducked under narration
+   if (plan) {
+     const { synth } = createMusic({ ...music, style: plan.style, seed: plan.seed, bpm: plan.bpm, key: plan.keyRoot, duration, scenes, sampleRate: sr });
+diff --git a/engine/captions.js b/engine/captions.js
+index 0a8d046..c204648 100644
+--- a/engine/captions.js
++++ b/engine/captions.js
+@@ -2,6 +2,7 @@
+ // phrase is shown; words light up as they are spoken.
+ import { fontString } from './themes.js';
+ import { clamp, ease } from './util.js';
++import { CAP_ARRIBA_SIZE } from './layout.js';
+ 
+ // Some words belong to the word before them, so a phrase or line should not
+ // start with one: Japanese particles and verb endings (short hiragana pieces
+@@ -78,11 +79,82 @@ export function balancePhrases(words, maxChars, separator = ' ', clings = () =>
+   return out;
+ }
+ 
++// cambio del sistema: subtítulos arriba, sin caja. Solo se ven las palabras ya dichas: las anteriores en
++// gris, la que suena en blanco, y las de `area.claves` sobre una píldora del color `caption.active`.
++// El reparto en líneas se calcula con la frase entera, así las palabras no saltan al aparecer.
++const normaliza = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
++
++function drawCaptionsArriba(ctx, ph, T, theme, area) {
++  const size = area.size ?? CAP_ARRIBA_SIZE;
++  const claves = new Set((area.claves || []).map(normaliza));
++  ctx.save();
++  ctx.font = fontString(theme, 'body', size, 700);
++  ctx.textBaseline = 'middle';
++  ctx.textAlign = 'left';
++  const space = ctx.measureText(' ').width;
++  const widths = ph.words.map((w) => ctx.measureText(w.text).width);
++  const maxLine = area.maxWidth - size * 0.6;
++  const lines = [[]];
++  let lw = 0;
++  ph.words.forEach((w, i) => {
++    const add = (lines[lines.length - 1].length ? space : 0) + widths[i];
++    if (lw + add > maxLine && lines[lines.length - 1].length) {
++      lines.push([]);
++      lw = 0;
++    }
++    lines[lines.length - 1].push(i);
++    lw += (lines[lines.length - 1].length > 1 ? space : 0) + widths[i];
++  });
++  const lh = size * 1.25;
++  // «abajo» (cambio del sistema): las líneas se apoyan en el borde de abajo, así una frase de una línea no queda en el aire.
++  const top = area.bottom - (lh * (area.estilo === 'abajo' ? lines.length : 2) + size * 0.4);
++  const fadeOut = 1 - clamp((T - (ph.until - 0.15)) / 0.15);
++  let actual = -1;
++  ph.words.forEach((w, i) => { if (T >= w.start - 0.04) actual = i; });
++  lines.forEach((l, li) => {
++    const total = l.reduce((a, i, k) => a + widths[i] + (k ? space : 0), 0);
++    let x = area.cx - total / 2;
++    const y = top + size * 0.2 + lh * li + lh / 2;
++    for (const i of l) {
++      const w = ph.words[i];
++      const p = ease.out(clamp((T - (w.start - 0.04)) / 0.12));
++      if (i <= actual && p > 0) {
++        const dy = (1 - p) * size * 0.12;
++        ctx.globalAlpha = p * fadeOut;
++        if (claves.has(normaliza(w.text))) {
++          const padX = size * 0.22;
++          ctx.shadowColor = 'transparent';
++          ctx.fillStyle = theme.caption.active;
++          ctx.beginPath();
++          ctx.roundRect(x - padX, y - size * 0.62 + dy, widths[i] + padX * 2, size * 1.24, size * 0.24);
++          ctx.fill();
++          ctx.fillStyle = '#16131c';
++        } else {
++          // Contorno negro, como en los virales: así se leen también sobre fondos claros.
++          ctx.shadowColor = 'rgba(0,0,0,0.55)';
++          ctx.shadowBlur = size * 0.22;
++          ctx.shadowOffsetY = size * 0.03;
++          ctx.lineJoin = 'round';
++          ctx.lineWidth = size * 0.16;
++          ctx.strokeStyle = 'rgba(10,8,14,0.92)';
++          ctx.strokeText(w.text, x, y + dy);
++          ctx.shadowColor = 'transparent';
++          ctx.fillStyle = i === actual ? '#ffffff' : '#c4c1cb';
++        }
++        ctx.fillText(w.text, x, y + dy);
++      }
++      x += widths[i] + space;
++    }
++  });
++  ctx.restore();
++}
++
+ // `area` ({ cx, bottom, maxWidth }) places the captions inside a platform's
+ // safe area, right above the band the app covers with its own text.
+ export function drawCaptions(ctx, phrases, T, theme, W, H, area = null) {
+   const ph = phrases.find((p) => T >= p.start - 0.08 && T < p.until);
+   if (!ph) return;
++  if (area?.estilo === 'arriba' || area?.estilo === 'abajo') return drawCaptionsArriba(ctx, ph, T, theme, area);
+   const vertical = H > W;
+   const size = vertical ? 58 : 44;
+   const font = fontString(theme, 'body', size, theme.fonts.body.family === 'Inter' ? 600 : undefined);
+diff --git a/engine/frame.html b/engine/frame.html
+index 34d3f44..bd6c3f0 100644
+--- a/engine/frame.html
++++ b/engine/frame.html
+@@ -125,7 +125,9 @@ window.explainrooReady = (async () => {
+       const { buffer, cues, errors } = await renderAudio(engine, audio);
+       if (errors.length) throw new Error(errors.map((e) => `scene "${e.scene}" at ${e.t.toFixed(2)}s: ${e.message}`).join('\n'));
+       await upload(path, audio.encodeWav(buffer));
+-      return { cues: cues.length, duration: buffer.duration };
++      // cambio del sistema: también la lista de sonidos desde archivo, para el control de calidad.
++      const sonidos = (engine.sonidos || []).map((s) => ({ t: s.start, src: s.url.replace(/^\/project\//, '').replace(/\?.*$/, ''), gain: s.gain, pan: s.pan }));
++      return { cues: cues.length, duration: buffer.duration, sonidos };
+     },
+   };
+   return true;
+diff --git a/engine/layout.js b/engine/layout.js
+index 30c884c..825f012 100644
+--- a/engine/layout.js
++++ b/engine/layout.js
+@@ -6,6 +6,9 @@
+ // With captions on, `safe` ends above the caption band, so content placed from
+ // `s.safe` never sits under a caption.
+ const LINES = 2;
++// Alto de la franja de subtítulos «arriba» (cambio del sistema): dos líneas de 66 px.
++export const CAP_ARRIBA_SIZE = 66;
++const CAP_ARRIBA_H = Math.round(CAP_ARRIBA_SIZE * 1.25 * LINES + CAP_ARRIBA_SIZE * 0.4);
+ 
+ export function layoutAreas(config, W, H) {
+   const m = Math.round(Math.min(W, H) * 0.07);
+@@ -49,15 +52,28 @@ export function layoutAreas(config, W, H) {
+     }
+   }
+ 
++  // cambio del sistema: `_subtitulos.estilo: "arriba"` sube los subtítulos a la parte alta, bajo la marca
++  // de agua, donde la app no pone nada encima; el contenido empieza debajo de ellos.
++  const arriba = captions && config._subtitulos?.estilo === 'arriba';
++  // cambio del sistema: `_subtitulos.estilo: "abajo"` es el mismo estilo (blancos con contorno, claves en píldora) en el
++  // sitio normal de abajo, para los vídeos horizontales. `_subtitulos.tam` cambia el tamaño de letra (66 por defecto).
++  const abajo = captions && config._subtitulos?.estilo === 'abajo';
++  const capTam = config._subtitulos?.tam ?? CAP_ARRIBA_SIZE;
++  const bandH = arriba ? CAP_ARRIBA_H : abajo ? Math.round(capTam * 1.25 * LINES + capTam * 0.4) : capBoxH;
++  if (arriba) captions = { ...captions, bottom: top + 8 + bandH, estilo: 'arriba', claves: config._subtitulos.claves || [] };
++  if (abajo) captions = { ...captions, estilo: 'abajo', size: capTam, claves: config._subtitulos.claves || [] };
++
+   let band = null;
+   if (captions) {
+     band = {
+       left: captions.cx - captions.maxWidth / 2,
+       right: captions.cx + captions.maxWidth / 2,
+-      top: captions.bottom - capBoxH,
++      top: captions.bottom - bandH,
+       bottom: captions.bottom,
++      arriba,
+     };
+-    bottom = Math.min(bottom, band.top - 24);
++    if (arriba) top = Math.max(top, band.bottom + 24);
++    else bottom = Math.min(bottom, band.top - 24);
+   }
+ 
+   return {
+diff --git a/engine/runtime.js b/engine/runtime.js
+index bbd969a..8bf4546 100644
+--- a/engine/runtime.js
++++ b/engine/runtime.js
+@@ -104,7 +104,8 @@ export class Engine {
+     canvas.height = 2 * Math.round((this.H * scale) / 2);
+     this.ctx = canvas.getContext('2d', { alpha: transparent });
+     this.background = transparent ? null : makeBackground(this.theme, this.W, this.H, config.seed);
+-    this.phrases = config.captions ? buildPhrases(timeline, this.H > this.W ? 28 : 46) : [];
++    // cambio del sistema: `_subtitulos.caracteres` fija el largo máximo de cada frase de subtítulo.
++    this.phrases = config.captions ? buildPhrases(timeline, config._subtitulos?.caracteres ?? (this.H > this.W ? 28 : 46)) : [];
+     this.buffers = [0, 1].map(() => {
+       const c = document.createElement('canvas');
+       c.width = canvas.width;
+@@ -327,7 +328,8 @@ export class Engine {
+     // The part of the frame that captions and app overlays leave free.
+     const usable = { x0: 0, y0: 0, x1: this.W, y1: this.H };
+     if (this.appArea) Object.assign(usable, { x0: this.appArea.left, y0: this.appArea.top, x1: this.appArea.right, y1: this.appArea.bottom });
+-    if (this.captionBand) usable.y1 = Math.min(usable.y1, this.captionBand.top);
++    if (this.captionBand?.arriba) usable.y0 = Math.max(usable.y0, this.captionBand.bottom);
++    else if (this.captionBand) usable.y1 = Math.min(usable.y1, this.captionBand.top);
+     const layouts = this.timeline.scenes.map((sc) => {
+       this.layoutLog = [];
+       this.planning = true;
+@@ -457,6 +459,8 @@ export class Engine {
+     if (this.config.sfx === false && !this.clips.size) return { cues: [], clips: [], errors: [] };
+     const { events, errors } = this.collectEvents();
+     const clips = events.filter((e) => e.kind === 'clip' && e.volume > 0 && e.speed === 1 && e.hasAudio).map((e) => ({ ...e, start: e.T, end: e.T + e.end - e.at }));
++    // cambio del sistema: sonidos desde archivo de s.sonido(), con su momento, volumen y pan.
++    this.sonidos = events.filter((e) => e.kind === 'sonido').map((e) => ({ url: `/project/${e.src}?v=${this.state.version}`, start: e.T, gain: e.gain, pan: e.pan, dur: e.dur }));
+     if (this.config.sfx === false) return { cues: [], clips, errors };
+     const cues = [];
+     for (const e of events) {
+@@ -471,7 +475,8 @@ export class Engine {
+       if (sc.index === 0 || sc.transition === 'none') continue;
+       const name = this.transitionFor(sc);
+       if (name === 'cut') continue;
+-      const s = this.theme.sfx.transition;
++      // cambio del sistema: `_sonido.transiciones: false` quita el barrido entre escenas (los virales no lo llevan).
++      const s = this.config._sonido?.transiciones === false ? null : this.theme.sfx.transition;
+       if (s) cues.push({ name: s, t: Math.max(0, sc.start - 0.05), gain: 0.8, explicit: true });
+     }
+     cues.sort((a, b) => a.t - b.t);
+@@ -684,6 +689,7 @@ export async function renderAudio(engine, audio, { sampleRate = 48000 } = {}) {
+     music: config.music,
+     sfx: cues,
+     clips,
++    sonidos: engine.config.sfx === false ? [] : engine.sonidos || [],
+     scenes: timeline.scenes.map((s) => ({ start: s.start, dur: s.dur })),
+   });
+   return { buffer, cues, errors };
+diff --git a/engine/stage.js b/engine/stage.js
+index cdc93f3..d5f2eef 100644
+--- a/engine/stage.js
++++ b/engine/stage.js
+@@ -502,8 +502,47 @@ export class Stage {
+     if (rec) rec.push({ kind: 'sfx', at: t, dur: o.dur ?? 0, sfx: name, gain: o.gain ?? 1, pitch: o.pitch, explicit: true, key: `sfx|${Math.round(t * 1000)}|${name}|${o.pitch ?? ''}` });
+   }
+ 
++  // cambio del sistema: sonido real desde archivo (teclado, cinta, golpe grave…), pegado a un momento de la escena.
++  // `src` es un nombre de la biblioteca (assets/sfx/<nombre>.mp3) o una ruta dentro del proyecto.
++  // o: { gain (1), pan (-1 izquierda … 1 derecha), dur (corta el sonido con un fundido) }.
++  sonido(src, at, o = {}) {
++    const ruta = /[/.]/.test(src) ? src : `assets/sfx/${src}.mp3`;
++    const t = at === undefined ? this.t : this.time(at);
++    const rec = this.engine.recorder;
++    if (rec) rec.push({ kind: 'sonido', at: t, src: ruta, gain: o.gain ?? 1, pan: o.pan ?? 0, dur: o.dur ?? null, key: `sonido|${Math.round(t * 1000)}|${ruta}` });
++  }
++
+   // ---------- camera and groups ----------
+ 
++  // cambio del sistema: planos con barridos rápidos entre ellos, como en los reels virales (un cambio grande de
++  // imagen cada 1-2 s). lista: [{ at, x, y, zoom, rotate, sonido }]; cada plano llega en `at` tras un barrido
++  // de `o.dur` s (0,32). Va en lugar de s.camera() y, como ella, antes de dibujar nada.
++  // Sin sonido por defecto: los reels más virales (31-10) no ponen barridos ni golpes en la cámara y llevan
++  // 1,5-2,4 efectos cada 10 s. Con `conSonido: true` suena `o.sonido` ('barrido') al salir y `o.golpe`
++  // ('golpe-grave') al llegar; `sonido: null` en un plano lo deja mudo.
++  planos(lista, o = {}) {
++    const dur = o.dur ?? 0.32;
++    if (!o.conSonido) lista = lista.map((p) => ({ ...p, sonido: null }));
++    // Las pausas entre frases se quedan en silencio, como en los virales (72-96 %): el barrido solo suena
++    // si cae entero sobre la voz (a menos de 0,06 s de una palabra). El golpe del corte suena siempre.
++    const enVoz = (t0, t1) => {
++      for (let t = t0; t <= t1; t += 0.02) if (!(this.words || []).some((w) => t >= w.start - 0.06 && t <= w.end + 0.06)) return false;
++      return true;
++    };
++    const keys = lista.map((p, i) => {
++      const at = this.time(p.at ?? 0);
++      const k = { x: p.x ?? this.cx, y: p.y ?? this.cy, zoom: p.zoom ?? 1, rotate: p.rotate ?? 0, ease: 'inOut' };
++      if (i === 0) return { ...k, at, dur: 0 };
++      if (p.sonido !== null) {
++        const t0 = Math.max(0, at - dur);
++        if (o.barridoEnPausas || enVoz(t0, t0 + 0.25)) this.sonido(p.sonido ?? o.sonido ?? 'barrido', t0, { gain: o.gainBarrido ?? 0.35, pan: p.pan ?? 0 });
++        if (o.golpe !== false) this.sonido(o.golpe ?? 'golpe-grave', at - 0.02, { gain: o.gainGolpe ?? 0.4 });
++      }
++      return { ...k, at: Math.max(0, at - dur), dur };
++    });
++    return this.camera(keys);
++  }
++
+   // keys: [{ at, x, y, zoom, dur }]. Call before drawing anything else.
+   camera(keys, o = {}) {
+     // A scene that moves its own camera gets no automatic camera.
+@@ -515,7 +554,9 @@ export class Stage {
+       const k = list[i];
+       if (this.t < k.at) break;
+       const prev = cur;
+-      const raw = (this.t - k.at) / Math.max(0.001, k.dur / this.pace);
++      // cambio del sistema: un punto de cámara con dur 0 se aplica ya en su instante (antes, en t = 0
++      // el primer fotograma salía sin él y la portada daba un salto).
++      const raw = k.dur > 0 ? (this.t - k.at) / (k.dur / this.pace) : 1;
+       if (raw > 0 && raw < 1) this.engine.moving = true;
+       const p = easeFn(k.ease ?? 'inOut')(clamp(raw));
+       cur = { x: lerp(prev.x, k.x, p), y: lerp(prev.y, k.y, p), zoom: lerp(prev.zoom, k.zoom, p), rotate: lerp(prev.rotate || 0, k.rotate || 0, p) };
+diff --git a/src/ffmpeg.js b/src/ffmpeg.js
+index 860bb2d..59dd58d 100644
+--- a/src/ffmpeg.js
++++ b/src/ffmpeg.js
+@@ -42,7 +42,12 @@ export function frameEncoder({ fps, out, draft, format = 'mp4', transparent = fa
+     ? ['-c:v', 'libvpx-vp9', '-crf', draft ? '32' : '24', '-b:v', '0', '-deadline', 'good', '-cpu-used', draft ? '4' : '2', '-auto-alt-ref', '0', '-pix_fmt', transparent ? 'yuva420p' : 'yuv420p', '-r', String(fps), '-g', String(fps * 2)]
+     : format === 'mov'
+       ? ['-c:v', 'prores_ks', '-profile:v', '4', '-pix_fmt', transparent ? 'yuva444p10le' : 'yuv444p10le', '-r', String(fps)]
+-      : ['-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'medium', '-crf', draft ? '24' : '17', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-r', String(fps), '-g', String(fps * 2)];
++      // cambio del sistema: los fotogramas llegan en JPEG (gama completa); se pasan a la gama de vídeo estándar
++      // (BT.709, limitada), que es la que esperan Instagram y TikTok, para que no cambien el contraste.
++      : ['-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'medium', '-crf', draft ? '24' : '17', '-tune', 'animation',
++        '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709', '-pix_fmt', 'yuv420p',
++        '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
++        '-r', String(fps), '-g', String(fps * 2)];
+   const args = [
+     '-hide_banner', '-y', '-loglevel', 'error',
+     '-f', 'image2pipe', '-framerate', String(fps), '-c:v', transparent ? 'png' : 'mjpeg', '-i', '-',
+diff --git a/src/render.js b/src/render.js
+index b00d4a6..f46cb7e 100644
+--- a/src/render.js
++++ b/src/render.js
+@@ -42,9 +42,11 @@ export async function render(project, opts = {}) {
+   const chapters = partial ? [] : buildChapters(timeline, project.script.title || project.config.title);
+   const coverTime = partial ? null : resolveTimes(timeline, [project.config.cover === 'auto' ? `${timeline.scenes[0].id}@end` : project.config.cover])[0];
+   const workers = Math.max(1, Math.min(opts.workers ?? Math.min(8, Math.max(1, Math.floor(os.cpus().length / 2))), to - from));
+-  const quality = draft ? 0.82 : 0.93;
++  // cambio del sistema: 0,97 en el final para que los bordes de los textos no tengan restos de JPEG.
++  const quality = draft ? 0.82 : 0.97;
+   // Final renders get motion blur. Drafts, GIFs and transparent videos skip it.
+-  const samples = draft || format === 'gif' || transparent || project.config.motionBlur === false ? 1 : 6;
++  // cambio del sistema: `_render.muestras` sube las muestras del desenfoque para que los barridos no salgan «a saltos».
++  const samples = draft || format === 'gif' || transparent || project.config.motionBlur === false ? 1 : (project.config._render?.muestras ?? 6);
+   const segDir = path.join(project.paths.build, 'segments');
+   fs.rmSync(segDir, { recursive: true, force: true });
+   fs.mkdirSync(segDir, { recursive: true });
+@@ -61,7 +63,9 @@ export async function render(project, opts = {}) {
+       if (format !== 'gif') {
+         const ta = Date.now();
+         const sound = await list[0].evaluate((p) => window.explainroo.soundtrack(p), 'build/mix.wav');
+-        log(`soundtrack: ${sound.cues} sound cues, mixed in ${((Date.now() - ta) / 1000).toFixed(1)}s`);
++        log(`soundtrack: ${sound.cues} sound cues, ${(sound.sonidos || []).length} sonidos, mixed in ${((Date.now() - ta) / 1000).toFixed(1)}s`);
++        // cambio del sistema: el control de calidad lee qué sonidos lleva el vídeo y cuándo.
++        fs.writeFileSync(path.join(project.paths.build, 'sonidos.json'), JSON.stringify(sound.sonidos || [], null, 1));
+         norm = normalizeLoudness(mix, mixNorm, project.config.loudness);
+         norm.catch(() => {});
+       }

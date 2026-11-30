@@ -1,0 +1,17 @@
+{
+  "extends": "midnight",
+  "name": "ejemplo",
+  "bg": "#101218",
+  "ink": "#f4f2ee",
+  "muted": "#9c9a95",
+  "surface": "#1b1e26",
+  "accent": "teal",
+  "colors": { "teal": "#22c3b4", "green": "#3fd17f", "red": "#ff5a4f", "blue": "#5aa9ff", "yellow": "#ffc94a" },
+  "fonts": {
+    "display": { "family": "Space Grotesk", "weight": 700 },
+    "body": { "family": "Inter", "weight": 600 }
+  },
+  "background": "dots",
+  "transition": "fade",
+  "caption": { "active": "#22c3b4" }
+}
