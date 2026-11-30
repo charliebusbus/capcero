@@ -28,7 +28,7 @@ Qué hace:
 2. Pega este mensaje:
 
 ```
-Clona este repositorio en Documentos/sistema-videos, léelo y móntamelo: https://github.com/TU-USUARIO/sistema-videos
+Clona este repositorio en Documentos/sistema-videos, léelo y móntamelo: https://github.com/charliebusbus/capcero
 No sé programar, así que háblame en sencillo.
 ```
 
