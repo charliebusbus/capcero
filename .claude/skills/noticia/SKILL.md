@@ -60,8 +60,19 @@ Antes de empezar lee `mi-marca/ESTILO.md` y `mi-marca/ESTADO.md`.
 ## 5. Publicar
 - Un vídeo al día. Hora recomendada: **19:00 (hora de España)**, cuando más gente mira el móvil al salir de
   trabajar. La noticia tiene que salir el mismo día.
-- Subida automática a TikTok y YouTube: pendiente de montar (ver `mi-marca/ESTADO.md`). Mientras no esté,
-  la sube ella a mano.
+- **Se programa en Buffer** (plan gratis), que publica a la vez en TikTok (frutifutboleras) y YouTube
+  («La Noticia en 1 Minuto»). Ella ya dio permiso para que la programes tú cada día; enséñale antes el
+  vídeo y el texto, y espera su OK al vídeo.
+  1. `node herramientas/para-subir.mjs videos/<nombre>` → `out/subida.mp4` (< 9,5 MB).
+  2. Claude in Chrome (su Google Chrome, no Brave): `publish.buffer.com` → **New Post**. Los dos canales
+     vienen marcados. Sube `subida.mp4` con `file_upload` en el input de archivo (no pulses el botón:
+     abre el selector de Windows).
+  3. Escribe el texto de TikTok de `TEXTO.md`. Pulsa **Customize for each network**: en YouTube cambia el
+     texto por la descripción, el **Title** por el título (pulsa en el campo, Ctrl+A, escribe) y
+     **Category = News & Politics**. Deja Short, Public y «Made for Kids» sin marcar.
+  4. Menú junto a «Schedule Posts» → **Set Date and Time** → hoy, **7:00 PM** (Europe/Madrid) → Done →
+     **Schedule Posts**. Comprueba en la cola que salen los dos a las 7:00 PM.
+- Si una conexión caduca (Buffer avisa), ella vuelve a iniciar sesión; nunca le pidas contraseñas.
 
 ## Al terminar
 Apunta en `mi-marca/ESTADO.md` el vídeo hecho y lo que comente en `mi-marca/ESTILO.md` («Aprendido»).

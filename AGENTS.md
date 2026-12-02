@@ -42,6 +42,7 @@ Todo se ejecuta desde la carpeta raíz de este sistema:
 | Vídeo final | `node herramientas/roo.mjs render videos/<nombre>` |
 | Control de calidad | `node herramientas/revisar.mjs videos/<nombre>` |
 | Portada | `node herramientas/portada.mjs videos/<nombre> "Título con *clave*"` |
+| Copia para subir (< 10 MB) | `node herramientas/para-subir.mjs videos/<nombre>` |
 | Buscar iconos | `node herramientas/roo.mjs icons <palabra en inglés>` |
 | Voces gratis en español | `node herramientas/roo.mjs voices --language es` |
 
@@ -57,8 +58,10 @@ dile la ruta o ábrele la carpeta.
 - **Nada inventado.** Cada cifra y cada dato del vídeo es real y tiene fuente, apuntada en las notas `>`
   del `script.md`. Si no se puede comprobar, se quita. Las frases en primera persona («llevo 3 meses…»)
   solo si la persona te confirma que es verdad: pregúntaselo.
-- **Ella publica, tú no.** No subas nada a redes ni a internet. Le preparas el vídeo, la portada y el texto
-  del post (en `videos/<nombre>/TEXTO.md`) y ella lo sube a mano.
+- **Publicar solo con su OK.** Le preparas el vídeo, la portada y el texto del post (en
+  `videos/<nombre>/TEXTO.md`). En la cuenta de noticias ella pidió que tú lo programes en Buffer (pasos en
+  la skill `noticia`), pero siempre después de que dé el OK a ese vídeo. Fuera de eso, no subas nada a
+  redes ni a internet: lo sube ella a mano.
 - **Voces:** solo la voz gratis del motor, la suya propia grabada, o una voz de su cuenta de ElevenLabs que
   tenga derecho a usar. Nunca clones ni imites la voz de otra persona.
 - **Claves privadas** (ElevenLabs u otras): en el archivo `.env` de la raíz, nunca en el chat, en un
