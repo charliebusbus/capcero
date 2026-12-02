@@ -5,9 +5,9 @@
   "fps": 60,
   "language": "es",
   "voice": "em_alex",
-  "pace": 1.12,
-  "lead": 0.05,
-  "hold": 0.05,
+  "pace": 1,
+  "lead": 0.08,
+  "hold": 0.08,
   "end": 0.6,
   "music": false,
   "sfx": "minimal",
@@ -16,8 +16,24 @@
   "transition": "cut",
   "_subtitulos": {
     "estilo": "arriba",
-    "claves": ["nadie", "inteligencia", "IA", "guion", "voz", "revisa", "tema"]
+    "claves": [
+      "nadie",
+      "inteligencia",
+      "IA",
+      "guion",
+      "voz",
+      "revisa",
+      "tema"
+    ]
   },
-  "_sonido": { "transiciones": false },
-  "_render": { "muestras": 12 }
+  "_sonido": {
+    "transiciones": false
+  },
+  "_render": {
+    "muestras": 12
+  },
+  "sentenceGap": 0.22,
+  "_voz": {
+    "calida": true
+  }
 }

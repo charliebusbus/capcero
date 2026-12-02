@@ -139,7 +139,8 @@ function drawCaptionsArriba(ctx, ph, T, theme, area) {
           ctx.strokeStyle = 'rgba(10,8,14,0.92)';
           ctx.strokeText(w.text, x, y + dy);
           ctx.shadowColor = 'transparent';
-          ctx.fillStyle = i === actual ? '#ffffff' : '#c4c1cb';
+          // cambio del sistema: las palabras ya dichas usan caption.fg (blanco en «cuaderno»), no gris.
+          ctx.fillStyle = i === actual ? '#ffffff' : (theme.caption.fg || '#c4c1cb');
         }
         ctx.fillText(w.text, x, y + dy);
       }

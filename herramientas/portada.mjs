@@ -30,6 +30,13 @@ const color = (c, def) => (!c ? def : c.startsWith('#') ? c : (tema.colors || {}
 const fuerte = color(tema.caption?.active, null) || color(tema.accent, '#ffc94a');
 const tinta = color(tema.ink, '#ffffff');
 const familia = tema.fonts?.display?.family || 'Space Grotesk';
+// Marca de fondo claro (p. ej. «cuaderno»): velo claro, letra oscura y la palabra clave con borde negro.
+const claro = (() => {
+  const m = /^#([0-9a-f]{6})$/i.exec(tema.bg || '');
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140;
+})();
 
 // Las letras que trae el motor, cargadas desde el disco (sin internet).
 const fuentes = JSON.parse(fs.readFileSync(path.join(MOTOR, 'fonts', 'fonts.json'), 'utf8'));
@@ -56,11 +63,16 @@ const y = args.includes('--arriba') ? 300 : 430;
 const pagina = `<!doctype html><html><head><meta charset="utf-8"><style>${css}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
 .f{position:absolute;inset:0;background:url("${pathToFileURL(fotograma).href}") center/cover}
-.v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.45) 38%,rgba(0,0,0,0) 62%)}
+${claro
+  ? `.v{position:absolute;inset:0;background:linear-gradient(180deg,${tema.bg}fa 0%,${tema.bg}f0 ${Math.round((y + 240) / 19.2)}%,${tema.bg}00 ${Math.round((y + 360) / 19.2)}%)}
+.t{position:absolute;left:80px;right:80px;top:${y}px;font-family:"T",system-ui,sans-serif;font-weight:${peso};
+font-size:124px;line-height:1.08;letter-spacing:-.02em;color:${tinta};text-align:center;text-wrap:balance}
+.t b{color:${fuerte};font-weight:inherit;-webkit-text-stroke:18px ${tinta};paint-order:stroke fill}`
+  : `.v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.45) 38%,rgba(0,0,0,0) 62%)}
 .t{position:absolute;left:80px;right:80px;top:${y}px;font-family:"T",system-ui,sans-serif;font-weight:${peso};
 font-size:124px;line-height:1.02;letter-spacing:-.02em;color:${tinta};text-align:center;text-wrap:balance;
 text-shadow:0 6px 28px rgba(0,0,0,.65)}
-.t b{color:${fuerte};font-weight:inherit}
+.t b{color:${fuerte};font-weight:inherit}`}
 </style></head><body><div class="f"></div><div class="v"></div><div class="t" id="t">${html}</div></body></html>`;
 const fHtml = path.join(proyecto, 'build', 'portada.html');
 fs.mkdirSync(path.dirname(fHtml), { recursive: true });

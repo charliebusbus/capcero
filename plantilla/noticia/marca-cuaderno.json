@@ -1,0 +1,17 @@
+{
+  "extends": "clean",
+  "name": "cuaderno",
+  "bg": "#f6f5ef",
+  "ink": "#151515",
+  "muted": "#55554f",
+  "surface": "#ffffff",
+  "accent": "blue",
+  "colors": { "yellow": "#ffc928", "red": "#d62828", "green": "#1f8a3d", "blue": "#2357d9", "orange": "#f08c00" },
+  "fonts": {
+    "display": { "family": "Space Grotesk", "weight": 700 },
+    "body": { "family": "Inter", "weight": 600 }
+  },
+  "background": "grid",
+  "transition": "cut",
+  "caption": { "active": "#ffc928", "fg": "#ffffff" }
+}

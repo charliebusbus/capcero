@@ -22,6 +22,7 @@ técnico lo haces tú; a ella solo le cuentas qué pasa y qué necesitas.
 3. **Skills** (en `.claude/skills/`; Claude Code las carga solo, con otro asistente abre su `SKILL.md`
    cuando toque):
    - `guion`: cómo escribir el guion y el gancho.
+   - `noticia`: el vídeo diario de la cuenta de noticias (formato aprobado, paso a paso).
 4. Para dibujar escenas, la referencia técnica del motor es `motor/explainroo/AGENTS.md`
    (secciones «Scene API», «Voices», «Things that break»). Léela solo en la parte que necesites.
 
