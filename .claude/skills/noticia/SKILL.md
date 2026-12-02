@@ -21,7 +21,8 @@ Antes de empezar lee `mi-marca/ESTILO.md` y `mi-marca/ESTADO.md`.
   nombres sin confirmar. Copiamos datos, nunca textos ni imágenes de los medios.
 
 ## 2. Guion (sigue también la skill `guion`)
-- **Dura 1 minuto: unos 60-64 s, 155-170 palabras.** Ella lo quiere de 1 minuto, siempre.
+- **Dura 65-70 s (nunca menos de 65), unos 175-190 palabras.** Desde el 2-dic-2026: TikTok solo paga
+  (Creator Rewards) vídeos de MÁS de 1 minuto. Comprueba la duración final del vídeo tras el render.
 - El objetivo: que alguien que no sabe nada del tema aguante el minuto entero.
 - Forma que funcionó: **historia con misterio**.
   1. Gancho (0-3 s, `{lead=0.2}`): la noticia + una intriga («Este martes murió un hombre al que
@@ -40,7 +41,9 @@ Antes de empezar lee `mi-marca/ESTILO.md` y `mi-marca/ESTADO.md`.
 - `node herramientas/nuevo-video.mjs <aaaa-mm-dd-tema> "Título"`; en `video.json`:
   `"theme": "../../mi-marca/marca.json"` y `_subtitulos.claves` con 10-15 palabras clave.
 - Copia `plantilla/noticia/dibujos.js` a la carpeta del vídeo y parte de `plantilla/noticia/ejemplo-scenes.js`.
-- Voz: Alex cálida (ya viene de la plantilla). `roo.mjs voice`.
+- Voz: **la voz IA propia** (elegida el 2-dic-2026: `mi-marca/voz-ia/`, chico ~30 años, castellano, con
+  chispa e intriga). `node herramientas/voz-ia.mjs videos/<nombre>` (usa la tarjeta gráfica, ~3 min para
+  1 minuto de voz; en segundo plano) → `roo.mjs voice`. Alex ya no se usa: le sonaba robótica.
 - Reglas de imagen (las pidió ella):
   - **Solo los subtítulos de arriba, en blanco** (clave en amarillo). **Nunca** titulares abajo que
     repitan lo que dice la voz. En pantalla: dibujos, cifras, etiquetas cortas que no se dicen (fechas, nombres en tarjetas).

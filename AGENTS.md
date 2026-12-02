@@ -36,6 +36,7 @@ Todo se ejecuta desde la carpeta raíz de este sistema:
 | Instalar (la primera vez) | Windows: `powershell -ExecutionPolicy Bypass -File instalar.ps1` · Mac: `bash instalar.sh` |
 | Vídeo nuevo | `node herramientas/nuevo-video.mjs <aaaa-mm-dd-tema> "Título"` |
 | Voz gratis o grabada | `node herramientas/roo.mjs voice videos/<nombre>` |
+| Voz IA propia, gratis (Qwen3-TTS en su PC) | `node herramientas/voz-ia.mjs videos/<nombre>` y después `voice` (ver `herramientas/voz-ia/LEEME.md`) |
 | Voz de ElevenLabs (su clave) | `node herramientas/voz-elevenlabs.mjs videos/<nombre>` (antes, `--contar`) |
 | Comprobar escenas | `node herramientas/roo.mjs check videos/<nombre>` |
 | Hoja de fotogramas (para mirarla tú) | `node herramientas/roo.mjs sheet videos/<nombre>` |
@@ -62,8 +63,9 @@ dile la ruta o ábrele la carpeta.
   `videos/<nombre>/TEXTO.md`). En la cuenta de noticias ella pidió que tú lo programes en Buffer (pasos en
   la skill `noticia`), pero siempre después de que dé el OK a ese vídeo. Fuera de eso, no subas nada a
   redes ni a internet: lo sube ella a mano.
-- **Voces:** solo la voz gratis del motor, la suya propia grabada, o una voz de su cuenta de ElevenLabs que
-  tenga derecho a usar. Nunca clones ni imites la voz de otra persona.
+- **Voces:** solo la voz gratis del motor, la suya propia grabada, una voz inventada con la voz IA
+  (`herramientas/voz-ia/`, creada desde una descripción), o una voz de su cuenta de ElevenLabs que tenga
+  derecho a usar. Nunca clones ni imites la voz de otra persona.
 - **Claves privadas** (ElevenLabs u otras): en el archivo `.env` de la raíz, nunca en el chat, en un
   script ni en un texto. No las muestres, no las leas en voz alta y no las copies a otro sitio.
 - **Ahorra lo que gasta su plan:**

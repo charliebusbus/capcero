@@ -32,13 +32,16 @@ let elevenlabs = false;
 if (fs.existsSync(voz)) {
   const elegida = JSON.parse(fs.readFileSync(voz, 'utf8'));
   // Con ElevenLabs la voz la pide herramientas/voz-elevenlabs.mjs (44,1 kHz), no el motor (24 kHz).
-  if (elegida && elegida.provider === 'elevenlabs') { elevenlabs = true; cfg._elevenlabs = { id: elegida.id, model: elegida.model, ...(elegida.speed ? { speed: elegida.speed } : {}) }; }
+  // Voz IA propia (Qwen3-TTS): la genera herramientas/voz-ia.mjs como grabación por escenas.
+  if (elegida && elegida.provider === 'qwen') { cfg.voice = { provider: 'recording', src: 'assets/narracion/' }; cfg._vozia = true; if (cfg._voz) delete cfg._voz.calida; }
+  else if (elegida && elegida.provider === 'elevenlabs') { elevenlabs = true; cfg._elevenlabs = { id: elegida.id, model: elegida.model, ...(elegida.speed ? { speed: elegida.speed } : {}) }; }
   else cfg.voice = elegida;
 }
 fs.writeFileSync(vj, JSON.stringify(cfg, null, 2) + '\n');
 fs.rmSync(path.join(destino, 'marca-ejemplo.json'), { force: true });
 
-console.log(`Creado videos/${nombre} (marca: ${cfg.theme}, voz: ${elevenlabs ? 'ElevenLabs' : JSON.stringify(cfg.voice)}).`);
-console.log(elevenlabs
+console.log(`Creado videos/${nombre} (marca: ${cfg.theme}, voz: ${elevenlabs ? 'ElevenLabs' : cfg._vozia ? 'voz IA propia' : JSON.stringify(cfg.voice)}).`);
+if (cfg._vozia) console.log(`Siguiente: escribe script.md y scenes.js; con el OK al guion,  node herramientas/voz-ia.mjs videos/${nombre}  y luego  roo.mjs voice  y  check.`);
+else console.log(elevenlabs
   ? `Siguiente: escribe script.md y scenes.js; con el OK al guion,  node herramientas/voz-elevenlabs.mjs videos/${nombre}  y luego  check.`
   : 'Siguiente: escribe script.md y scenes.js; luego  node herramientas/roo.mjs check videos/' + nombre);
